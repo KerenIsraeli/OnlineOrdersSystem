@@ -1,0 +1,12 @@
+CREATED_AT = "created_at"
+QUANTITY =  "quantity"
+EMP_ID = "employee_id"
+ORDER_ID = "order_id"
+ITEM = "item"
+PRICE = "price"
+ACCEPTED = "ACCEPTED"
+ACT_VERIFY = "verify"
+SUPERVISOR_ID = "supervisor_id"
+STR_FIELDS = [EMP_ID, ORDER_ID, ITEM, CREATED_AT]
+INT_FIELDS = [QUANTITY, PRICE]
+ALL_FIELDS = INT_FIELDS + STR_FIELDS

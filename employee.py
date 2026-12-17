@@ -11,7 +11,6 @@ import sys
 import common_io as io
 import security  # noqa: F401  (you will need it in create_message)
 
-
 def create_message(order, supervisor_id):
     """Section 6. Returns the envelope (a dict) that is written to the output file.
 
@@ -19,7 +18,31 @@ def create_message(order, supervisor_id):
     What to do with an order that cannot be sent is your decision. If you
     raise io.UsageError, no file is written and the exit code is 2.
     """
-    raise NotImplementedError("create_message")
+    # Check order format
+    if not isinstance(order, dict):
+        raise io.UsageError("invalid order format")
+
+    # Check required fields
+    for field in ALL_FIELDS:
+        if field not in order:
+            raise io.UsageError("missing required field: " + field)
+
+    # Check string fields
+    for field in STR_FIELDS:
+        if not isinstance(order[field], str):
+            raise io.UsageError("invalid field type: " + field)
+
+    # Check integer fields
+    for field in INT_FIELDS:
+        if type(order[field]) is not int:
+            raise io.UsageError("invalid field type: " + field)
+
+    # Check positive values
+    if order[QUANTITY] <= 0 or order[PRICE] <= 0:
+        raise io.UsageError("quantity and price must be positive")
+
+
+    # TODO Part 6 - encryption
 
 
 def main(argv=None):
@@ -40,7 +63,7 @@ def main(argv=None):
         print("error: %s" % exc, file=sys.stderr)
         return 2
     io.write_json(args.output_file, envelope)
-    order_id = order.get("order_id", "") if isinstance(order, dict) else ""
+    order_id = order.get(ORDER_ID, "") if isinstance(order, dict) else ""
     io.write_log("Employee", "create", order_id if isinstance(order_id, str) else "", "CREATED", "")
     return 0
 

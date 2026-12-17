@@ -11,6 +11,7 @@ import sys
 
 import common_io as io
 import security  # noqa: F401  (you will need it in verify_message)
+from consts import ACCEPTED, CREATED_AT, EMP_ID, ORDER_ID, ITEM, STR_FIELDS, INT_FIELDS, QUANTITY, PRICE
 
 
 def verify_message(envelope, found):
@@ -27,13 +28,31 @@ def verify_message(envelope, found):
     is kept in io.ACCEPTED_ORDERS_FILE, and io.read_json / io.write_json can
     read and write it.
     """
-    raise NotImplementedError("verify_message")
+    # Extract the order from the envelope.
+    # The exact extraction depends on the envelope structure.
+
+    # Check that all required fields exist
+    for field in ALL_FIELDS:
+        if field not in order: raise io.Reject("FORMAT_INVALID")
+
+    # Check string fields.
+    for field in STR_FIELDS:
+        if not isinstance(order[field], str): raise io.Reject("FORMAT_INVALID")
+
+    # Check integer fields.
+    for field in INT_FIELDS:
+        if type(order[field]) is not int: raise io.Reject("FORMAT_INVALID")
+
+    # Check positive values.
+    if order[QUANTITY] <= 0 or order[PRICE] <= 0: raise io.Reject("DATA_ORDER_INVALID")
+
+    # TODO order verification, step 8
 
 
 def run_verify(args):
     if not os.path.isfile(args.input_file):
         raise io.UsageError("input file not found")
-    found = {"order_id": ""}
+    found = {ORDER_ID: ""}
     try:
         try:
             envelope = io.read_json(args.input_file)
@@ -43,18 +62,18 @@ def run_verify(args):
             raise io.Reject("INVALID_FORMAT")
         verify_message(envelope, found)
     except io.Reject as exc:
-        io.write_result(args.result_file, "REJECTED", found["order_id"], exc.reason)
-        io.write_log("Purchasing", "verify", found["order_id"], "REJECTED", exc.reason)
+        io.write_result(args.result_file, "REJECTED", found[ORDER_ID], exc.reason)
+        io.write_log("Purchasing", ACT_VERIFY, found[ORDER_ID], "REJECTED", exc.reason)
         return 1
-    io.write_result(args.result_file, "ACCEPTED", found["order_id"], "")
-    io.write_log("Purchasing", "verify", found["order_id"], "ACCEPTED", "")
+    io.write_result(args.result_file, ACCEPTED, found[ORDER_ID], "")
+    io.write_log("Purchasing", ACT_VERIFY, found[ORDER_ID], "ACCEPTED", "")
     return 0
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="purchasing.py")
     commands = parser.add_subparsers(dest="command", required=True)
-    verify = commands.add_parser("verify")
+    verify = commands.add_parser(ACT_VERIFY)
     verify.add_argument("input_file")
     verify.add_argument("result_file")
     args = parser.parse_args(argv)

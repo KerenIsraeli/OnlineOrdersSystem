@@ -43,7 +43,7 @@ def verify(public_key, signature_b64, obj):
 
     It must not raise on a bad signature.
     """
-    raise NotImplementedError("verify")
+    raise NotImplementedError(ACT_VERIFY)
 
 
 def seal(inner, recipient_public_key):

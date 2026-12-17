@@ -70,7 +70,7 @@ def write_json(path, obj):
 
 def write_result(path, status, order_id, reason):
     """The result file of section A.8."""
-    write_json(path, {"status": status, "order_id": order_id, "reason": reason})
+    write_json(path, {"status": status, ORDER_ID: order_id, "reason": reason})
 
 
 def write_log(component, action, order_id, status, reason):

@@ -12,6 +12,7 @@ import sys
 
 import common_io as io
 import security  # noqa: F401  (you will need it in approve_message)
+from consts import ORDER_ID
 
 
 def approve_message(envelope, supervisor_id, found):
@@ -46,12 +47,12 @@ def run_approve(args):
     except io.Reject as exc:
         if os.path.isfile(args.output_file):
             os.remove(args.output_file)  # a file left by an earlier run must not pass for an approval
-        io.write_result(args.result_file, "REJECTED", found["order_id"], exc.reason)
-        io.write_log("Supervisor", "approve", found["order_id"], "REJECTED", exc.reason)
+        io.write_result(args.result_file, "REJECTED", found[ORDER_ID], exc.reason)
+        io.write_log("Supervisor", "approve", found[ORDER_ID], "REJECTED", exc.reason)
         return 1
     io.write_json(args.output_file, outgoing)
-    io.write_result(args.result_file, "APPROVED", found["order_id"], "")
-    io.write_log("Supervisor", "approve", found["order_id"], "APPROVED", "")
+    io.write_result(args.result_file, "APPROVED", found[ORDER_ID], "")
+    io.write_log("Supervisor", "approve", found[ORDER_ID], "APPROVED", "")
     return 0
 
 
