@@ -56,14 +56,14 @@ def b64decode(text):
 def read_json(path):
     """Reads a JSON file. Raises OSError if it cannot be read, ValueError if it is not JSON."""
     with open(path, "rb") as handle:
-        return json.loads(handle.read().decode("utf-8"))
+        return json.loads(handle.read().decode(UTF8))
 
 
 def write_json(path, obj):
     """Writes obj as a JSON file, creating the folder if needed."""
     folder = os.path.dirname(os.path.abspath(path))
     os.makedirs(folder, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as handle:
+    with open(path, "w", encoding=UTF8) as handle:
         json.dump(obj, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
 
@@ -84,5 +84,5 @@ def write_log(component, action, order_id, status, reason):
         "status": status,
         "reason": reason,
     }
-    with open(os.path.join(LOGS_DIR, component.lower() + ".jsonl"), "a", encoding="utf-8") as handle:
+    with open(os.path.join(LOGS_DIR, component.lower() + ".jsonl"), "a", encoding = UTF8) as handle:
         handle.write(json.dumps(line, ensure_ascii=False, separators=(",", ":")) + "\n")

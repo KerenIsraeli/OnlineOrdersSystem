@@ -10,9 +10,8 @@ import argparse
 import os
 import sys
 
-import common_io as io
 import security  # noqa: F401  (you will need it in approve_message)
-from consts import ORDER_ID
+from consts import *
 
 
 def approve_message(envelope, supervisor_id, found):
@@ -42,13 +41,13 @@ def run_approve(args):
         except OSError as exc:
             raise io.UsageError("cannot read the input file: %s" % exc)
         except ValueError:
-            raise io.Reject("INVALID_FORMAT")
+            raise io.Reject(ERR_INV_FORMAT)
         outgoing = approve_message(envelope, args.id, found)
     except io.Reject as exc:
         if os.path.isfile(args.output_file):
             os.remove(args.output_file)  # a file left by an earlier run must not pass for an approval
-        io.write_result(args.result_file, "REJECTED", found[ORDER_ID], exc.reason)
-        io.write_log("Supervisor", "approve", found[ORDER_ID], "REJECTED", exc.reason)
+        io.write_result(args.result_file, REJECTED, found[ORDER_ID], exc.reason)
+        io.write_log("Supervisor", "approve", found[ORDER_ID], REJECTED, exc.reason)
         return 1
     io.write_json(args.output_file, outgoing)
     io.write_result(args.result_file, "APPROVED", found[ORDER_ID], "")
@@ -60,24 +59,26 @@ def run_reject(args):
     # Section A.7: reject runs no checks and creates no file for transfer.
     if not os.path.isfile(args.input_file):
         raise io.UsageError("input file not found")
-    io.write_result(args.result_file, "REJECTED", "", "")
-    io.write_log("Supervisor", "reject", "", "REJECTED", "")
+    io.write_result(args.result_file, REJECTED, "", "")
+    io.write_log("Supervisor", "reject", "", REJECTED, "")
+
     return 1
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="supervisor.py")
-    commands = parser.add_subparsers(dest="command", required=True)
+    parser = argparse.ArgumentParser(prog = "supervisor.py")
+    commands = parser.add_subparsers(dest = "command", required = True)
     approve = commands.add_parser("approve")
     approve.add_argument("input_file")
     approve.add_argument("output_file")
     approve.add_argument("result_file")
-    approve.add_argument("--id", required=True)
+    approve.add_argument("--id", required = True)
     reject = commands.add_parser("reject")
     reject.add_argument("input_file")
     reject.add_argument("result_file")
-    reject.add_argument("--id", required=True)
+    reject.add_argument("--id", required = True)
     args = parser.parse_args(argv)
+
     try:
         return run_approve(args) if args.command == "approve" else run_reject(args)
     except io.UsageError as exc:

@@ -46,8 +46,8 @@ def create_message(order, supervisor_id):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(prog="employee.py")
-    commands = parser.add_subparsers(dest="command", required=True)
+    parser = argparse.ArgumentParser(prog = "employee.py")
+    commands = parser.add_subparsers(dest = "command", required=True)
     create = commands.add_parser("create")
     create.add_argument("input_file")
     create.add_argument("output_file")
