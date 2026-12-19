@@ -9,10 +9,12 @@ You may add functions, change signatures or split this file. The components
 (employee.py, supervisor.py, purchasing.py) only need what you decide to call.
 """
 import common_io as io  # noqa: F401  (io.Reject, io.b64encode, io.KEYS_DIR and the rest)
+import json
 
 
 def canonical_bytes(obj):
     """The bytes that are signed (section A.2)."""
+    json.dumps(obj, sort_keys=True, separators=(',', ':'), ensure_ascii=False).encode('utf-8')
     raise NotImplementedError("canonical_bytes")
 
 

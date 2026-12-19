@@ -10,6 +10,8 @@ import sys
 
 import common_io as io
 import security  # noqa: F401  (you will need it in create_message)
+from consts import  ALL_FIELDS, EMP_ID, INT_FIELDS, ORDER_ID, PRICE, QUANTITY, STR_FIELDS
+
 
 def create_message(order, supervisor_id):
     """Section 6. Returns the envelope (a dict) that is written to the output file.
@@ -43,6 +45,23 @@ def create_message(order, supervisor_id):
 
 
     # TODO Part 6 - encryption
+
+    emp_priv_key = security.load_private_key("employee", order[EMP_ID])
+    if emp_priv_key is None:
+        raise io.UsageError("UNKNOWN_EMPLOYEE")
+
+    sup_pub_key = security.load_public_key("supervisor", supervisor_id)
+    if sup_pub_key is None:
+        raise io.UsageError("UNKNOWN_SUPERVISOR")
+
+    emp_signature = security.sign(emp_priv_key, order)
+
+    inner = {
+        "order": order,
+        "emp_signature": emp_signature
+        }
+
+    return security.seal(inner, sup_pub_key)
 
 
 def main(argv=None):
