@@ -12,6 +12,7 @@ import sys
 
 import security  # noqa: F401  (you will need it in approve_message)
 from consts import *
+import common_io as io
 
 
 def approve_message(envelope, supervisor_id, found):
@@ -28,6 +29,43 @@ def approve_message(envelope, supervisor_id, found):
     io.UsageError is available here too: it ends the command with exit
     code 2 and writes no file.
     """
+
+    SUPERVISOR_PRIVATE_KEY = security.load_private_key("supervisor", supervisor_id)
+    if SUPERVISOR_PRIVATE_KEY is None:
+        raise io.UsageError("UNKNOWN_SUPERVISOR")
+
+    
+    inner = security.open_envelope(envelope, SUPERVISOR_PRIVATE_KEY)
+    order = inner.get("order")
+
+    # checks as in section 4
+    if not isinstance(order, dict):
+        raise io.Reject(ERR_INV_FORMAT)
+
+    order_id = order.get(ORDER_ID)
+    if isinstance(order_id, str):
+        found[ORDER_ID] = order_id
+
+    employee_signature = inner.get("employee_signature")
+    if not isinstance(employee_signature, str):
+        raise io.Reject(ERR_INV_FORMAT)
+
+    for field in ALL_FIELDS:
+        if field not in order:
+            raise io.Reject(ERR_INV_FORMAT)
+
+    for field in STR_FIELDS:
+        if not isinstance(order[field], str):
+            raise io.Reject(ERR_INV_FORMAT)
+
+    for field in INT_FIELDS:
+        if type(order[field]) is not int:
+            raise io.Reject(ERR_INV_FORMAT)
+
+    if order[QUANTITY] <= 0 or order[PRICE] <= 0:
+        raise io.Reject(ERR_INVALID_ORDER_DATA)
+
+    # TODO 7.3
     raise NotImplementedError("approve_message")
 
 
