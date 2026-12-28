@@ -12,6 +12,7 @@ import binascii
 import datetime
 import json
 import os
+from consts import MODE_READ_BINARY
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 KEYS_DIR = os.path.join(BASE, "keys")
@@ -55,7 +56,7 @@ def b64decode(text):
 
 def read_json(path):
     """Reads a JSON file. Raises OSError if it cannot be read, ValueError if it is not JSON."""
-    with open(path, "rb") as handle:
+    with open(path, MODE_READ_BINARY) as handle:
         return json.loads(handle.read().decode(UTF8))
 
 
