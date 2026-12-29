@@ -28,7 +28,91 @@ def approve_message(envelope, supervisor_id, found):
     io.UsageError is available here too: it ends the command with exit
     code 2 and writes no file.
     """
-    raise NotImplementedError("approve_message")
+
+    SUPERVISOR_PRIVATE_KEY = security.load_private_key("supervisor", supervisor_id)
+    if SUPERVISOR_PRIVATE_KEY is None:
+        raise io.UsageError(ERR_UNKNOWN_SUPERVISOR)
+
+    
+    inner = security.open_envelope(envelope, SUPERVISOR_PRIVATE_KEY)
+    order = inner.get("order")
+
+    # checks as in section 4
+    if not isinstance(order, dict):
+        raise io.Reject(ERR_INV_FORMAT)
+
+    order_id = order.get(ORDER_ID)
+    if isinstance(order_id, str):
+        found[ORDER_ID] = order_id
+
+    employee_signature = inner.get("employee_signature")
+    if not isinstance(employee_signature, str):
+        raise io.Reject(ERR_INV_FORMAT)
+
+    for field in ALL_FIELDS:
+        if field not in order:
+            raise io.Reject(ERR_INV_FORMAT)
+
+    for field in STR_FIELDS:
+        if not isinstance(order[field], str):
+            raise io.Reject(ERR_INV_FORMAT)
+
+    for field in INT_FIELDS:
+        if type(order[field]) is not int:
+            raise io.Reject(ERR_INV_FORMAT)
+
+    if order[QUANTITY] <= 0 or order[PRICE] <= 0:
+        raise io.Reject(ERR_INVALID_ORDER_DATA)
+
+    # check employee's verifications
+    EMPLOYEE_PUBLIC_KEY = security.load_public_key("employee", order.get(EMP_ID))
+    if EMPLOYEE_PUBLIC_KEY is None:
+        raise io.Reject(ERR_UNKNOWN_EMP)
+    
+    verified = security.verify(EMPLOYEE_PUBLIC_KEY, employee_signature, order)
+    if not verified:
+        raise io.Reject(ERR_INV_EMP_SIGNATURE)
+
+    # check supervisor's approval
+    try:
+        access_control = io.read_json(io.ACCESS_CONTROL_FILE)
+    except (OSError, ValueError) as exc:
+        raise io.UsageError("cannot read access_control.json") from exc
+
+    supervisor_rules = access_control["supervisors"].get(supervisor_id)
+    if supervisor_rules is None:
+        raise io.Reject(ERR_ACCESS_DENIED)
+
+    employee_id = order[EMP_ID]
+    order_total = order[QUANTITY] * order[PRICE]
+
+    if ( employee_id not in supervisor_rules["employees"]
+        or employee_id == supervisor_rules[EMP_ID]
+        or order_total > supervisor_rules["max_total"] ):
+        raise io.Reject(ERR_ACCESS_DENIED)
+        
+
+    approval = {
+        "decision": "APPROVED",
+        "supervisor_id": supervisor_id,
+        "approved_at": io.now_utc(),
+    }
+
+    outgoing = {
+        "order": order,
+        "employee_signature": employee_signature,
+        "approval": approval,
+    }
+
+    # encryption for purchasing
+    supervisor_signature = security.sign(SUPERVISOR_PRIVATE_KEY, outgoing)
+    outgoing["supervisor_signature"] = supervisor_signature
+
+    purchasing_public_key = security.load_public_key(ROLE_PURCHASING, None)
+    if purchasing_public_key is None:
+        raise io.UsageError("cannot load purchasing public key")
+
+    return security.seal(outgoing, purchasing_public_key)
 
 
 def run_approve(args):
