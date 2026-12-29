@@ -9,10 +9,9 @@ handled here. Your part is approve_message().
 import argparse
 import os
 import sys
-
+import common_io as io
 import security  # noqa: F401  (you will need it in approve_message)
 from consts import *
-import common_io as io
 
 
 def approve_message(envelope, supervisor_id, found):

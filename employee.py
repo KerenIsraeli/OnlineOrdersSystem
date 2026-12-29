@@ -7,10 +7,9 @@ Your part is create_message().
 """
 import argparse
 import sys
-
+from consts import *
 import common_io as io
 import security  # noqa: F401  (you will need it in create_message)
-from consts import *
 
 def create_message(order, supervisor_id):
     """Section 6. Returns the envelope (a dict) that is written to the output file.

@@ -12,7 +12,7 @@ import binascii
 import datetime
 import json
 import os
-from consts import MODE_READ_BINARY
+from consts import *
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 KEYS_DIR = os.path.join(BASE, "keys")
